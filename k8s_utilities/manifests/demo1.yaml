@@ -1,0 +1,277 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: incident-response
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: observability
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chaos-testing
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: slo-monitoring
+---
+# ---------------------------------------------------------------------------
+# Namespace: incident-response (Healthy + Secret)
+# ---------------------------------------------------------------------------
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: escalation-policy
+  namespace: incident-response
+data:
+  primary_oncall: "sre-tier1"
+  secondary_oncall: "sre-tier2"
+  ack_timeout_minutes: "5"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: pagerduty-api-credentials
+  namespace: incident-response
+type: Opaque
+stringData:
+  api-key: "pd_live_demo1_9f8e7d6c5b4a"
+  routing-key: "rk_incident_prod_001"
+  webhook-secret: "whsec_demo1_incident_response"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pager-webhook
+  namespace: incident-response
+  labels:
+    app: pager-webhook
+    sre-domain: incident-response
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pager-webhook
+  template:
+    metadata:
+      labels:
+        app: pager-webhook
+    spec:
+      containers:
+        - name: webhook
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pager-webhook
+  namespace: incident-response
+spec:
+  selector:
+    app: pager-webhook
+  ports:
+    - port: 80
+      targetPort: 80
+---
+# ---------------------------------------------------------------------------
+# Namespace: observability (Healthy + Intentional ImagePullBackOff)
+# ---------------------------------------------------------------------------
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: scrape-config
+  namespace: observability
+data:
+  scrape_interval: "15s"
+  retention_days: "30"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: metrics-collector
+  namespace: observability
+  labels:
+    app: metrics-collector
+    sre-domain: observability
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: metrics-collector
+  template:
+    metadata:
+      labels:
+        app: metrics-collector
+    spec:
+      containers:
+        - name: collector
+          image: busybox:1.36
+          command: ["sh", "-c", "while true; do echo 'scraping metrics...'; sleep 30; done"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trace-exporter
+  namespace: observability
+  labels:
+    app: trace-exporter
+    sre-domain: observability
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: trace-exporter
+  template:
+    metadata:
+      labels:
+        app: trace-exporter
+    spec:
+      containers:
+        - name: exporter
+          # Intentional typo / nonexistent image to demonstrate ImagePullBackOff
+          image: ghcr.io/nonexistent-sre-demo/trace-exporter:v99.9.9
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+---
+# ---------------------------------------------------------------------------
+# Namespace: chaos-testing (Healthy + Intentional Resource Contention)
+# ---------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fault-injector
+  namespace: chaos-testing
+  labels:
+    app: fault-injector
+    sre-domain: chaos-testing
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fault-injector
+  template:
+    metadata:
+      labels:
+        app: fault-injector
+    spec:
+      containers:
+        - name: injector
+          image: nginx:alpine
+          resources:
+            requests:
+              cpu: 20m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: load-generator
+  namespace: chaos-testing
+  labels:
+    app: load-generator
+    sre-domain: chaos-testing
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: load-generator
+  template:
+    metadata:
+      labels:
+        app: load-generator
+    spec:
+      containers:
+        - name: generator
+          image: busybox:1.36
+          command: ["sh", "-c", "sleep 3600"]
+          resources:
+            # Intentionally huge requests to trigger Pending (Insufficient cpu/memory)
+            requests:
+              cpu: "64"
+              memory: "256Gi"
+            limits:
+              cpu: "64"
+              memory: "256Gi"
+---
+# ---------------------------------------------------------------------------
+# Namespace: slo-monitoring (Healthy + Secret)
+# ---------------------------------------------------------------------------
+apiVersion: v1
+kind: Secret
+metadata:
+  name: slo-webhook-token
+  namespace: slo-monitoring
+type: Opaque
+stringData:
+  slack-webhook-url: "https://hooks.slack.com/services/T0000/B0000/DEMO1SECRET"
+  bearer-token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.demo1-slo-token"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: burn-rate-calculator
+  namespace: slo-monitoring
+  labels:
+    app: burn-rate-calculator
+    sre-domain: slo-monitoring
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: burn-rate-calculator
+  template:
+    metadata:
+      labels:
+        app: burn-rate-calculator
+    spec:
+      containers:
+        - name: calculator
+          image: busybox:1.36
+          command: ["sh", "-c", "while true; do echo 'evaluating error budget...'; sleep 30; done"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: burn-rate-calculator
+  namespace: slo-monitoring
+spec:
+  selector:
+    app: burn-rate-calculator
+  ports:
+    - port: 8080
+      targetPort: 8080

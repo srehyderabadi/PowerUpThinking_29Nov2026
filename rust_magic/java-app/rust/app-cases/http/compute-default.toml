@@ -1,0 +1,13 @@
+[request]
+method = "POST"
+path = "/api/compute"
+body = '{"input":"rust-magic-demo","rounds":500}'
+
+[request.headers]
+content-type = "application/json"
+
+[response]
+status = 200
+
+[response.headers]
+content-type = "application/json"

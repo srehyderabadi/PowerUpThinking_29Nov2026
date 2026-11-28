@@ -1,0 +1,1 @@
+[{"id":1,"name":"Gateway Proxy","category":"networking","price":49.99},{"id":2,"name":"Trace Collector","category":"observability","price":89.5},{"id":3,"name":"Chaos Injector","category":"resilience","price":29.0},{"id":4,"name":"SLO Evaluator","category":"monitoring","price":59.75},{"id":5,"name":"Policy Enforcer","category":"security","price":74.25}]

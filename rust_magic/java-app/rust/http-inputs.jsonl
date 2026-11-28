@@ -1,0 +1,4 @@
+{"name":"health","method":"GET","path":"/health"}
+{"name":"items","method":"GET","path":"/api/items"}
+{"name":"compute_default","method":"POST","path":"/api/compute","headers":{"content-type":"application/json"},"body":"{\"input\":\"rust-magic-demo\",\"rounds\":500}"}
+{"name":"compute_custom","method":"POST","path":"/api/compute","headers":{"content-type":"application/json"},"body":"{\"input\":\"hello-rust\",\"rounds\":10}"}

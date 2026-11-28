@@ -1,0 +1,283 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: oncall-automation
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: capacity-planning
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: release-engineering
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: postmortem-archive
+---
+# ---------------------------------------------------------------------------
+# Namespace: oncall-automation (Healthy + Secret)
+# ---------------------------------------------------------------------------
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: runbook-index
+  namespace: oncall-automation
+data:
+  high_latency: "https://runbooks.internal/sre/high-latency"
+  pod_crashloop: "https://runbooks.internal/sre/crashloop"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: oncall-bot-secrets
+  namespace: oncall-automation
+type: Opaque
+stringData:
+  slack-bot-token: "xoxb-demo2-oncall-bot-123456"
+  signing-secret: "sig_demo2_oncall_automation"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: runbook-runner
+  namespace: oncall-automation
+  labels:
+    app: runbook-runner
+    sre-domain: oncall-automation
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: runbook-runner
+  template:
+    metadata:
+      labels:
+        app: runbook-runner
+    spec:
+      containers:
+        - name: runner
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: runbook-runner
+  namespace: oncall-automation
+spec:
+  selector:
+    app: runbook-runner
+  ports:
+    - port: 80
+      targetPort: 80
+---
+# ---------------------------------------------------------------------------
+# Namespace: capacity-planning (Healthy + Intentional OOMKilled / CrashLoop)
+# ---------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forecast-worker
+  namespace: capacity-planning
+  labels:
+    app: forecast-worker
+    sre-domain: capacity-planning
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: forecast-worker
+  template:
+    metadata:
+      labels:
+        app: forecast-worker
+    spec:
+      containers:
+        - name: worker
+          image: busybox:1.36
+          command: ["sh", "-c", "while true; do echo 'forecasting capacity...'; sleep 30; done"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: memory-hog
+  namespace: capacity-planning
+  labels:
+    app: memory-hog
+    sre-domain: capacity-planning
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: memory-hog
+  template:
+    metadata:
+      labels:
+        app: memory-hog
+    spec:
+      volumes:
+        - name: mem-scratch
+          emptyDir:
+            medium: Memory
+      containers:
+        - name: allocator
+          image: busybox:1.36
+          # Writes 40Mi to a Memory-backed emptyDir under a 16Mi limit -> OOMKilled
+          command: ["sh", "-c", "head -c 40M /dev/zero > /mem/fill && sleep 3600"]
+          volumeMounts:
+            - name: mem-scratch
+              mountPath: /mem
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 16Mi
+---
+# ---------------------------------------------------------------------------
+# Namespace: release-engineering (Healthy + Intentional ImagePullBackOff)
+# ---------------------------------------------------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: canary-controller
+  namespace: release-engineering
+  labels:
+    app: canary-controller
+    sre-domain: release-engineering
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: canary-controller
+  template:
+    metadata:
+      labels:
+        app: canary-controller
+    spec:
+      containers:
+        - name: controller
+          image: nginx:alpine
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: canary-controller
+  namespace: release-engineering
+spec:
+  selector:
+    app: canary-controller
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rollback-agent
+  namespace: release-engineering
+  labels:
+    app: rollback-agent
+    sre-domain: release-engineering
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rollback-agent
+  template:
+    metadata:
+      labels:
+        app: rollback-agent
+    spec:
+      containers:
+        - name: agent
+          # Intentional nonexistent image to demonstrate ErrImagePull / ImagePullBackOff
+          image: docker.io/library/nonexistent-rollback-agent:v0.0.0
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi
+---
+# ---------------------------------------------------------------------------
+# Namespace: postmortem-archive (Healthy + Secret)
+# ---------------------------------------------------------------------------
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postmortem-template
+  namespace: postmortem-archive
+data:
+  sections: "summary,impact,timeline,root_cause,action_items"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: archive-storage-creds
+  namespace: postmortem-archive
+type: Opaque
+stringData:
+  access-key-id: "AKIA_DEMO2_POSTMORTEM"
+  secret-access-key: "s3cr3t_demo2_archive_key_98765"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timeline-indexer
+  namespace: postmortem-archive
+  labels:
+    app: timeline-indexer
+    sre-domain: postmortem-archive
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: timeline-indexer
+  template:
+    metadata:
+      labels:
+        app: timeline-indexer
+    spec:
+      containers:
+        - name: indexer
+          image: busybox:1.36
+          command: ["sh", "-c", "while true; do echo 'indexing postmortem timelines...'; sleep 30; done"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              cpu: 50m
+              memory: 32Mi

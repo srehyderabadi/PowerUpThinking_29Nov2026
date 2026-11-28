@@ -1,0 +1,58 @@
+{
+  "schema": "rust-anything/app-cases@1",
+  "name": "docker",
+  "run": [
+    "docker",
+    "run",
+    "--rm",
+    "-p",
+    "{port}:8080",
+    "rust-magic-java:1.0.0"
+  ],
+  "normalize": [
+    "timestamps"
+  ],
+  "timeout_secs": 30,
+  "http": {
+    "ready_request": "GET /health"
+  },
+  "recorded": [
+    "compute-custom",
+    "compute-default",
+    "health",
+    "items",
+    "trap-001-get-rust-anything-missin",
+    "trap-002-get-api",
+    "trap-003-post-api",
+    "trap-004-post-api",
+    "trap-005-get-api",
+    "trap-006-post-api",
+    "trap-007-post-api",
+    "trap-008-get-api",
+    "trap-009-post-api",
+    "trap-010-post-api",
+    "trap-011-get-api",
+    "trap-012-post-api",
+    "trap-013-post-api",
+    "trap-014-get-api",
+    "trap-015-post-api",
+    "trap-016-post-api",
+    "trap-017-get-api",
+    "trap-018-post-api",
+    "trap-019-post-api",
+    "trap-020-get-api",
+    "trap-021-post-api",
+    "trap-022-post-api",
+    "trap-023-get-api",
+    "trap-024-post-api",
+    "trap-025-post-api",
+    "trap-026-get-api",
+    "trap-027-post-api",
+    "trap-028-post-api",
+    "trap-029-get-api",
+    "trap-030-post-api",
+    "trap-031-post-api",
+    "trap-032-post-api",
+    "trap-033-post-api"
+  ]
+}
