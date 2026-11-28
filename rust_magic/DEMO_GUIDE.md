@@ -180,3 +180,21 @@ docker rmi -f rust-magic-java:1.0.0 rust-magic-rust:1.0.0 2>/dev/null || true
 rm -rf /Volumes/ga2_extcard/code/29_nov_demo/rust_magic/java-app/rust
 rm -rf /Volumes/ga2_extcard/code/29_nov_demo/rust_magic/java-app/target
 ```
+
+---
+
+## 6. Live Demo Timing Reference
+
+Observed wall-clock timings from a dry run (with Docker base layers cached) to help plan a live session:
+
+| Stage / Instruction | Total Wall Time | Core Execution | Notes & Potential Bottlenecks |
+| :--- | :---: | :---: | :--- |
+| **1. Deploy Java (`deploy-java`)** | ~1m 29s | ~50s | Docker build (`2.2s` cached; add ~20–40s if cold Maven cache) + `k3d` image import & rollout (~39s) + Traefik health check (`8s`) |
+| **2. Load Test Java (`loadtest-java`)** | ~32s | ~32s | `15s` `k6` run + `kubectl top pod` + `docker images` |
+| **3. Convert to Rust (`convert-rust`)** | ~2m – 7.5m | ~2m – 3m | `analyze` (`2s`), `app record` + `app front-door` (`~47s`), `cargo build --release` (`8.64s`), `app replay` (`27s`). Can expand to ~7.5m if host `mvn`/`java` are missing, port `8080` is occupied, or `rust-anything` flags need iteration (`--no-traps`, `--normalize key-order`). |
+| **4. Deploy & Load Test Rust (`deploy-rust` + `loadtest-rust`)** | ~1m 41s | ~1m 28s | Docker `rust:1-alpine` build (`29.5s`, incl. `18.6s` `cargo build --release`) + `k3d` import & rollout (`~27s`) + `15s` `k6` run & metrics (`~31s`) |
+
+### Live Presentation Tips
+
+- **Fast & Safe (~3–4 min active time)**: Pre-convert `java-app/rust/app` beforehand, then run **Deploy Java → Load Test Java → `rust-anything app replay` (~15s) → Deploy & Load Test Rust → Side-by-Side Comparison** live.
+- **Full End-to-End Live (~6–8 min active time)**: Pre-warm Docker caches (`maven:3.9-eclipse-temurin-21`, `eclipse-temurin:21-jre-alpine`, `rust:1-alpine`, `alpine:3.21`), ensure `mvn` and JDK 21 are on `PATH` (or record via Docker with `$PORT`), and keep local port `8080` free.

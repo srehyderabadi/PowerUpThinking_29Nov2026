@@ -1,12 +1,18 @@
 use axum::{
     Json, Router,
     body::Bytes,
-    http::{StatusCode, Uri},
+    http::StatusCode,
     response::IntoResponse,
     routing::{get, post},
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+
+#[derive(Serialize)]
+struct HealthResponse {
+    status: &'static str,
+    service: &'static str,
+}
 
 #[derive(Serialize)]
 struct Item {
@@ -16,7 +22,7 @@ struct Item {
     price: f64,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Default)]
 struct ComputeRequest {
     input: Option<String>,
     rounds: Option<i32>,
@@ -30,15 +36,7 @@ struct ComputeResponse {
     input_length: usize,
 }
 
-#[derive(Serialize)]
-struct ErrorResponse {
-    timestamp: &'static str,
-    status: u16,
-    error: &'static str,
-    path: String,
-}
-
-const ITEMS: [Item; 5] = [
+const ITEMS: &[Item] = &[
     Item {
         id: 1,
         name: "Gateway Proxy",
@@ -71,56 +69,46 @@ const ITEMS: [Item; 5] = [
     },
 ];
 
-async fn health() -> impl IntoResponse {
-    Json(serde_json::json!({
-        "status": "ok",
-        "service": "rust-magic"
-    }))
-}
-
-async fn get_items() -> impl IntoResponse {
-    Json(&ITEMS)
-}
-
-async fn compute(body: Bytes) -> impl IntoResponse {
-    let req: Option<ComputeRequest> = if body.is_empty() {
-        None
-    } else {
-        serde_json::from_slice(&body).ok()
-    };
-
-    let input = req
-        .as_ref()
-        .and_then(|r| r.input.as_deref())
-        .unwrap_or("rust-magic-demo");
-    let rounds = req
-        .as_ref()
-        .and_then(|r| r.rounds)
-        .unwrap_or(500)
-        .clamp(1, 5000);
-
-    let mut hash = input.as_bytes().to_vec();
-    for _ in 0..rounds {
-        hash = Sha256::digest(&hash).to_vec();
-    }
-
-    Json(ComputeResponse {
-        digest: hex::encode(&hash),
-        rounds,
-        input_length: input.len(),
+async fn health() -> Json<HealthResponse> {
+    Json(HealthResponse {
+        status: "ok",
+        service: "rust-magic",
     })
 }
 
-async fn not_found(uri: Uri) -> impl IntoResponse {
-    (
-        StatusCode::NOT_FOUND,
-        Json(ErrorResponse {
-            timestamp: "2026-11-28T18:14:00.000+00:00",
-            status: 404,
-            error: "Not Found",
-            path: uri.path().to_string(),
-        }),
-    )
+async fn get_items() -> Json<&'static [Item]> {
+    Json(ITEMS)
+}
+
+async fn compute(body: Bytes) -> impl IntoResponse {
+    let req: ComputeRequest = if body.is_empty() {
+        ComputeRequest::default()
+    } else {
+        match serde_json::from_slice(&body) {
+            Ok(parsed) => parsed,
+            Err(_) => return StatusCode::BAD_REQUEST.into_response(),
+        }
+    };
+
+    let input = req
+        .input
+        .unwrap_or_else(|| "rust-magic-demo".to_string());
+    let rounds = req.rounds.unwrap_or(500).clamp(1, 5000);
+    let input_length = input.chars().count();
+
+    let mut hash = input.into_bytes();
+    for _ in 0..rounds {
+        let mut hasher = Sha256::new();
+        hasher.update(&hash);
+        hash = hasher.finalize().to_vec();
+    }
+
+    Json(ComputeResponse {
+        digest: hex::encode(hash),
+        rounds,
+        input_length,
+    })
+    .into_response()
 }
 
 pub fn router() -> Router {
@@ -128,5 +116,4 @@ pub fn router() -> Router {
         .route("/health", get(health))
         .route("/api/items", get(get_items))
         .route("/api/compute", post(compute))
-        .fallback(not_found)
 }

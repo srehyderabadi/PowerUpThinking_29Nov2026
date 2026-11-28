@@ -1,7 +1,7 @@
 [request]
 method = "POST"
 path = "/api/compute"
-body = '{"input":"hello-rust","rounds":10}'
+body = '{"input":"rust-magic","rounds":10}'
 
 [request.headers]
 content-type = "application/json"

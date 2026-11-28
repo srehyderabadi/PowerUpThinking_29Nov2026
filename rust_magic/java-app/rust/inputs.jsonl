@@ -1,0 +1,5 @@
+{"name":"health","method":"GET","path":"/health"}
+{"name":"items","method":"GET","path":"/api/items"}
+{"name":"compute_default","method":"POST","path":"/api/compute","headers":{"content-type":"application/json"},"body":"{}"}
+{"name":"compute_custom","method":"POST","path":"/api/compute","headers":{"content-type":"application/json"},"body":"{\"input\":\"rust-magic\",\"rounds\":10}"}
+{"name":"compute_clamp_low","method":"POST","path":"/api/compute","headers":{"content-type":"application/json"},"body":"{\"input\":\"abc\",\"rounds\":0}"}

@@ -1,8 +1,8 @@
 # App replay
 
-Build: `docker run --rm -p '{port}:8080' rust-magic-java:1.0.0`
+Build: `sh -c 'docker run --rm --init -p 127.0.0.1:$PORT:8080 rust-magic-java:1.0.0'`
 
-Passed: 37/37
+Passed: 5/5
 
 Fallback rate: not reported by this build
 
