@@ -14,6 +14,26 @@ Your job is to execute the requested demo stage(s) cleanly and present a **crisp
 
 ---
 
+## 0. Pre-Execution Visual Preview (Always First)
+
+Before executing any stage for the user's prompt:
+1. **Announce what you are going to do** in one crisp sentence (e.g., *"I am going to run `deploy-java`: build `rust-magic-java:1.0.0`, import it into `k3d-demo1`, deploy via Traefik, and verify `/health`."*).
+2. **Show a compact `mermaid` visual** of the planned execution path tailored to the matched stage (`deploy-java`, `loadtest-java`, `convert-rust`, `deploy-rust`, `loadtest-rust`, `compare`, `reset`, or `restore`) so the user/audience can see what the prompt is going to do:
+   ```mermaid
+   flowchart LR
+       P["💬 User Prompt"] --> C["✅ Pre-Flight Check<br/>(cluster / files / health)"]
+       C --> A["⚙️ Execute Stage<br/>(exact action for prompt)"]
+       A --> V["📊 Visual Report<br/>(metrics / status / next step)"]
+
+       style P fill:#1e3a8a,stroke:#60a5fa,color:#ffffff
+       style C fill:#312e81,stroke:#818cf8,color:#ffffff
+       style A fill:#713f12,stroke:#eab308,color:#ffffff
+       style V fill:#14532d,stroke:#22c55e,color:#ffffff
+   ```
+   *(Replace the middle node labels with the exact steps for the requested stage — e.g. `k6` + `kubectl top pod` for load tests, `rust-anything analyze -> record -> front-door -> replay -> lift` for conversion, or `git checkout -> deploy` for restore.)*
+
+---
+
 ## 1. Environment & Paths
 
 - **Demo Root**: `/Volumes/ga2_extcard/code/29_nov_demo/rust_magic`
