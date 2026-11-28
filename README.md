@@ -14,7 +14,16 @@
 [![k6](https://img.shields.io/badge/Load%20Test-Grafana%20k6-7D64FF?style=for-the-badge&logo=k6&logoColor=white)](./rust_magic/loadtest/loadtest.js)
 [![AI Skills](https://img.shields.io/badge/AI%20Agent-Skills-10B981?style=for-the-badge)](#-whats-inside)
 
+<br/>
+
+<a href="https://www.linkedin.com/feed/update/urn:li:activity:7532434434193747968">
+  <img src="./assets/linkedin-cta.svg" alt="LinkedIn Session Announcement — Like and Share!" width="720" />
+</a>
+
 </div>
+
+> [!IMPORTANT]
+> **📣 Enjoyed the session? [Check out the LinkedIn announcement](https://www.linkedin.com/feed/update/urn:li:activity:7532434434193747968) — please hit Like 👍 and Share 🔄 it with your friends and SRE/DevOps community!**
 
 ---
 

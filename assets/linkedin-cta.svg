@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="108" viewBox="0 0 760 108" role="img" aria-label="LinkedIn Session Announcement - Like and Share">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#0a66c2"/>
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8">
+        <animate attributeName="stop-color" values="#38bdf8;#ec4899;#38bdf8" dur="4s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="50%" stop-color="#a855f7">
+        <animate attributeName="stop-color" values="#a855f7;#38bdf8;#a855f7" dur="4s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" stop-color="#0a66c2">
+        <animate attributeName="stop-color" values="#0a66c2;#a855f7;#0a66c2" dur="4s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+    <linearGradient id="shimmer" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="cardClip">
+      <rect x="2" y="2" width="756" height="104" rx="14"/>
+    </clipPath>
+  </defs>
+
+  <rect x="2" y="2" width="756" height="104" rx="14" fill="url(#bgGrad)" stroke="url(#borderGrad)" stroke-width="2.5"/>
+
+  <g clip-path="url(#cardClip)">
+    <rect x="-260" y="0" width="220" height="108" fill="url(#shimmer)">
+      <animate attributeName="x" from="-260" to="900" dur="3.6s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+
+  <!-- LinkedIn Icon Badge -->
+  <rect x="22" y="24" width="60" height="60" rx="12" fill="#0a66c2"/>
+  <text x="52" y="65" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="34" font-weight="800" fill="#ffffff">in</text>
+
+  <!-- Pulsing Live Dot -->
+  <circle cx="104" cy="36" r="5" fill="#22c55e">
+    <animate attributeName="r" values="4;7;4" dur="1.6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="1;0.45;1" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  <text x="116" y="40" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2" fill="#38bdf8">LINKEDIN SESSION ANNOUNCEMENT</text>
+
+  <!-- Main Headline -->
+  <text x="100" y="65" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="19" font-weight="700" fill="#ffffff">PowerUpThinking — 29 Nov 2026 (SREHyderabadi)</text>
+
+  <!-- Call to Action -->
+  <text x="100" y="88" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13.5" font-weight="500" fill="#e2e8f0">Found this useful? Drop a Like and Share with your SRE &amp; DevOps network!</text>
+
+  <!-- Animated CTA Pill -->
+  <g>
+    <rect x="614" y="33" width="124" height="42" rx="21" fill="#0a66c2" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="676" y="59" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">Like &amp; Share →</text>
+    <animateTransform attributeName="transform" type="translate" values="0,0; 4,0; 0,0" dur="1.8s" repeatCount="indefinite"/>
+  </g>
+</svg>
