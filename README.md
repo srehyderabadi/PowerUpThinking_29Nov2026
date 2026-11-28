@@ -1,9 +1,13 @@
 <div align="center">
 
+<img src="./assets/powerup-thinking-29nov2026.jpg" alt="SREHyderabadi Special Session — Power Up Thinking (29 Nov 2026)" width="520" />
+
 # ⚡ PowerUpThinking — 29 Nov 2026 Live Demo
 
-**From Shell Productivity & AI-Powered Kubernetes Diagnostics to Zero-Overhead Rust Microservices**
+**Work smarter. Automate the toil. Make AI your operational co-pilot.**  
+*A curated session by [SREHyderabadi](https://github.com/srehyderabadi) — from Shell Productivity & AI-Powered Kubernetes Diagnostics to Zero-Overhead Rust Microservices.*
 
+[![LinkedIn Post](https://img.shields.io/badge/LinkedIn-Session%20Announcement-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/feed/update/urn:li:activity:7532434434193747968)
 [![Kubernetes](https://img.shields.io/badge/Kubernetes-k3d-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)](./k8s_utilities/DEMO_GUIDE.md)
 [![Rust](https://img.shields.io/badge/Rust-Axum%20%2B%20Tokio-000000?style=for-the-badge&logo=rust&logoColor=white)](./rust_magic/DEMO_GUIDE.md)
 [![Java](https://img.shields.io/badge/Java-Spring%20Boot%2021-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](./rust_magic/java-app)
